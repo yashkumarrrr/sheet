@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outreach Manager - Dependency Map</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-dark: #0a0e27;
+  --bg-medium: #1a1f3a;
+  --bg-card: #242a45;
+  --accent-blue: #00d4ff;
+  --accent-purple: #b794f6;
+  --accent-pink: #ff6b9d;
+  --accent-green: #00ff9f;
+  --accent-yellow: #ffd166;
+  --text-primary: #e8eaf6;
+  --text-secondary: #a5b4fc;
+  --border: rgba(255, 255, 255, 0.1);
+}
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  width: 200%;
+  height: 200%;
+  top: -50%;
+  left: -50%;
+  background: 
+    radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(183, 148, 246, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 40% 20%, rgba(255, 107, 157, 0.08) 0%, transparent 50%);
+  animation: float 20s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(30px, -30px) rotate(120deg); }
+  66% { transform: translate(-20px, 20px) rotate(240deg); }
+}
+
+.container {
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 60px;
+  animation: slideDown 0.8s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.header h1 {
+  font-size: 56px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 10px;
+  letter-spacing: -2px;
+}
+
+.header .subtitle {
+  font-size: 18px;
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+  animation: fadeIn 1s ease-out 0.3s both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  transition: all 0.3s ease;
+}
+
+.legend-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-blue);
+  box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+}
+
+.legend-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.legend-dot.current { background: var(--accent-green); }
+.legend-dot.new { background: var(--accent-yellow); }
+.legend-dot.integration { background: var(--accent-pink); }
+.legend-dot.core { background: var(--accent-blue); }
+
+.map-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 30px;
+  margin-bottom: 40px;
+}
+
+.category-section {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 30px;
+  border: 2px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: scaleIn 0.6s ease-out both;
+}
+
+.category-section:nth-child(1) { animation-delay: 0.1s; }
+.category-section:nth-child(2) { animation-delay: 0.2s; }
+.category-section:nth-child(3) { animation-delay: 0.3s; }
+.category-section:nth-child(4) { animation-delay: 0.4s; }
+.category-section:nth-child(5) { animation-delay: 0.5s; }
+.category-section:nth-child(6) { animation-delay: 0.6s; }
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.category-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+}
+
+.category-section:hover::before {
+  transform: scaleX(1);
+}
+
+.category-section:hover {
+  border-color: var(--accent-blue);
+  box-shadow: 0 20px 60px rgba(0, 212, 255, 0.2);
+  transform: translateY(-5px);
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border);
+}
+
+.category-icon {
+  font-size: 32px;
+  filter: drop-shadow(0 0 10px currentColor);
+}
+
+.category-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-medium);
+  border-radius: 8px;
+  border-left: 3px solid transparent;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.feature-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateX(5px);
+}
+
+.feature-item.current { border-left-color: var(--accent-green); }
+.feature-item.new { border-left-color: var(--accent-yellow); }
+.feature-item.integration { border-left-color: var(--accent-pink); }
+.feature-item.core { border-left-color: var(--accent-blue); }
+
+.feature-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.2); }
+}
+
+.feature-status.current { background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); }
+.feature-status.new { background: var(--accent-yellow); box-shadow: 0 0 10px var(--accent-yellow); }
+.feature-status.integration { background: var(--accent-pink); box-shadow: 0 0 10px var(--accent-pink); }
+.feature-status.core { background: var(--accent-blue); box-shadow: 0 0 10px var(--accent-blue); }
+
+.feature-content {
+  flex: 1;
+}
+
+.feature-name {
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+}
+
+.feature-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.dependency-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background: rgba(0, 212, 255, 0.2);
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--accent-blue);
+  margin-top: 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.flow-section {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 40px;
+  border: 2px solid var(--border);
+  margin-top: 40px;
+  animation: fadeIn 1s ease-out 0.8s both;
+}
+
+.flow-title {
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 40px;
+  background: linear-gradient(135deg, var(--accent-pink), var(--accent-yellow));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.flow-diagram {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.flow-step {
+  flex: 1;
+  min-width: 200px;
+  padding: 20px;
+  background: var(--bg-medium);
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  text-align: center;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.flow-step:hover {
+  border-color: var(--accent-purple);
+  transform: scale(1.05);
+  box-shadow: 0 10px 30px rgba(183, 148, 246, 0.3);
+}
+
+.flow-step::after {
+  content: '→';
+  position: absolute;
+  right: -30px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 24px;
+  color: var(--accent-blue);
+}
+
+.flow-step:last-child::after {
+  display: none;
+}
+
+.flow-number {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  border-radius: 50%;
+  line-height: 32px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.flow-label {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.flow-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.controls {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  display: flex;
+  gap: 10px;
+  z-index: 100;
+}
+
+.control-btn {
+  padding: 12px 20px;
+  background: var(--bg-card);
+  border: 2px solid var(--accent-blue);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+}
+
+.control-btn:hover {
+  background: var(--accent-blue);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+}
+
+.filter-active {
+  background: var(--accent-blue);
+}
+
+@media (max-width: 768px) {
+  .header h1 {
+    font-size: 36px;
+  }
+  
+  .map-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .flow-diagram {
+    flex-direction: column;
+  }
+  
+  .flow-step::after {
+    content: '↓';
+    right: 50%;
+    bottom: -30px;
+    top: auto;
+    transform: translateX(50%);
+  }
+  
+  .controls {
+    flex-direction: column;
+    right: 10px;
+    bottom: 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>🚀 Outreach Manager</h1>
+    <p class="subtitle">Complete Dependency & Feature Map</p>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot current"></div>
+      <span>Current Features</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot new"></div>
+      <span>Proposed Enhancements</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot integration"></div>
+      <span>External Integrations</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot core"></div>
+      <span>Core Dependencies</span>
+    </div>
+  </div>
+
+  <div class="map-container">
+    <!-- Core Data Management -->
+    <div class="category-section">
+      <div class="category-header">
+        <div class="category-icon">💾</div>
+        <div class="category-title">Core Data Management</div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-item core">
+          <div class="feature-status core"></div>
+          <div class="feature-content">
+            <div class="feature-name">LocalStorage Persistence</div>
+            <div class="feature-desc">Browser-based data storage for prospects</div>
+          </div>
+        </div>
+        <div class="feature-item current">
+          <div class="feature-status current"></div>
+          <div class="feature-content">
+            <div class="feature-name">Prospect CRUD Operations</div>
+            <div class="feature-desc">Create, read, update, delete prospect records</div>
+          </div>
+        </div>
+        <div class="feature-item current">
+          <div class="feature-status current"></div>
+          <div class="feature-content">
+            <div class="feature-name">CSV Export</div>
+            <div class="feature-desc">Export all prospect data to CSV file</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">CSV/Excel Import</div>
+            <div class="feature-desc">Bulk import prospects from files</div>
+            <div class="dependency-badge">Depends: File Upload API</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Data Validation</div>
+            <div class="feature-desc">Email format, URL validation, required fields</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Email Integration -->
+    <div class="category-section">
+      <div class="category-header">
+        <div class="category-icon">📧</div>
+        <div class="category-title">Email Integration</div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-item current">
+          <div class="feature-status current"></div>
+          <div class="feature-content">
+            <div class="feature-name">Gmail Compose Link</div>
+            <div class="feature-desc">Opens Gmail with pre-filled template</div>
+          </div>
+        </div>
+        <div class="feature-item integration">
+          <div class="feature-status integration"></div>
+          <div class="feature-content">
+            <div class="feature-name">Gmail API Integration</div>
+            <div class="feature-desc">Direct email sending via Gmail API</div>
+            <div class="dependency-badge">Requires: OAuth 2.0</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Email Template Manager</div>
+            <div class="feature-desc">Store & manage 5+ email templates</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">One-Click Email Send</div>
+            <div class="feature-desc">Send emails directly from app interface</div>
+            <div class="dependency-badge">Depends: Gmail API</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Email Tracking</div>
+            <div class="feature-desc">Track sent emails, opens, replies</div>
+            <div class="dependency-badge">Depends: Gmail API</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Auto Follow-up Scheduler</div>
+            <div class="feature-desc">Automatic follow-up emails based on timeline</div>
+            <div class="dependency-badge">Depends: Email Tracking</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LinkedIn Integration -->
+    <div class="category-section">
+      <div class="category-header">
+        <div class="category-icon">💼</div>
+        <div class="category-title">LinkedIn Integration</div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-item current">
+          <div class="feature-status current"></div>
+          <div class="feature-content">
+            <div class="feature-name">LinkedIn Profile Links</div>
+            <div class="feature-desc">Direct links to prospect profiles</div>
+          </div>
+        </div>
+        <div class="feature-item current">
+          <div class="feature-status current"></div>
+          <div class="feature-content">
+            <div class="feature-name">Message Template Copy</div>
+            <div class="feature-desc">Copy LinkedIn message to clipboard</div>
+          </div>
+        </div>
+        <div class="feature-item integration">
+          <div class="feature-status integration"></div>
+          <div class="feature-content">
+            <div class="feature-name">LinkedIn Browser Extension</div>
+            <div class="feature-desc">Chrome extension for direct messaging</div>
+            <div class="dependency-badge">Requires: Browser APIs</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Auto-Fill LinkedIn Messages</div>
+            <div class="feature-desc">Inject personalized messages into LinkedIn</div>
+            <div class="dependency-badge">Depends: Browser Extension</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Connection Request Tracking</div>
+            <div class="feature-desc">Auto-detect accepted connections</div>
+            <div class="dependency-badge">Depends: Browser Extension</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Outreach Automation -->
+    <div class="category-section">
+      <div class="category-header">
+        <div class="category-icon">🤖</div>
+        <div class="category-title">Automation & Workflow</div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-item current">
+          <div class="feature-status current"></div>
+          <div class="feature-content">
+            <div class="feature-name">Smart Next Action Logic</div>
+            <div class="feature-desc">Auto-calculates next outreach step</div>
+          </div>
+        </div>
+        <div class="feature-item current">
+          <div class="feature-status current"></div>
+          <div class="feature-content">
+            <div class="feature-name">Manual Action Tracking</div>
+            <div class="feature-desc">Mark connection/message sent manually</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Automated Email Sequences</div>
+            <div class="feature-desc">Multi-step email campaigns with delays</div>
+            <div class="dependency-badge">Depends: Gmail API + Scheduler</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Auto Status Updates</div>
+            <div class="feature-desc">Update status based on email replies</div>
+            <div class="dependency-badge">Depends: Email Tracking</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Daily Action Notifications</div>
+            <div class="feature-desc">Browser/email notifications for due actions</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UI & UX Features -->
+    <div class="category-section">
+      <div class="category-header">
+        <div class="category-icon">🎨</div>
+        <div class="category-title">UI & User Experience</div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-item current">
+          <div class="feature-status current"></div>
+          <div class="feature-content">
+            <div class="feature-name">Responsive Dashboard</div>
+            <div class="feature-desc">Stats, filters, and table view</div>
+          </div>
+        </div>
+        <div class="feature-item current">
+          <div class="feature-status current"></div>
+          <div class="feature-content">
+            <div class="feature-name">Multi-Filter System</div>
+            <div class="feature-desc">Status, priority, action, and search filters</div>
+          </div>
+        </div>
+        <div class="feature-item current">
+          <div class="feature-status current"></div>
+          <div class="feature-content">
+            <div class="feature-name">Toast Notifications</div>
+            <div class="feature-desc">User feedback for all actions</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Drag & Drop Import</div>
+            <div class="feature-desc">Upload CSV/Excel via drag-drop interface</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Kanban Board View</div>
+            <div class="feature-desc">Visual pipeline of outreach stages</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Calendar View</div>
+            <div class="feature-desc">Timeline view of scheduled actions</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytics & Reporting -->
+    <div class="category-section">
+      <div class="category-header">
+        <div class="category-icon">📊</div>
+        <div class="category-title">Analytics & Insights</div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-item current">
+          <div class="feature-status current"></div>
+          <div class="feature-content">
+            <div class="feature-name">Basic Dashboard Stats</div>
+            <div class="feature-desc">Today, overdue, total, replied, booked counts</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Conversion Metrics</div>
+            <div class="feature-desc">Track reply rates, booking rates, response times</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Template Performance</div>
+            <div class="feature-desc">Which email templates perform best</div>
+            <div class="dependency-badge">Depends: Email Tracking</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">Weekly/Monthly Reports</div>
+            <div class="feature-desc">Automated performance summaries</div>
+          </div>
+        </div>
+        <div class="feature-item new">
+          <div class="feature-status new"></div>
+          <div class="feature-content">
+            <div class="feature-name">A/B Testing Framework</div>
+            <div class="feature-desc">Test different message approaches</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Flow Section -->
+  <div class="flow-section">
+    <div class="flow-title">🔄 Complete Outreach Flow</div>
+    <div class="flow-diagram">
+      <div class="flow-step">
+        <div class="flow-number">1</div>
+        <div class="flow-label">Import/Add</div>
+        <div class="flow-desc">Upload CSV or manually add prospects</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">2</div>
+        <div class="flow-label">LinkedIn Connect</div>
+        <div class="flow-desc">Auto-inject connection request message</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">3</div>
+        <div class="flow-label">Send Message</div>
+        <div class="flow-desc">One-click email or LinkedIn DM with template</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">4</div>
+        <div class="flow-label">Auto Follow-ups</div>
+        <div class="flow-desc">Scheduled follow-up sequence (2d, 4d, 7d)</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-number">5</div>
+        <div class="flow-label">Track & Convert</div>
+        <div class="flow-desc">Monitor replies, book meetings, analyze</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="control-btn" onclick="filterType('all')">Show All</button>
+  <button class="control-btn" onclick="filterType('current')">Current Only</button>
+  <button class="control-btn" onclick="filterType('new')">Proposed Only</button>
+</div>
+
+<script>
+function filterType(type) {
+  const items = document.querySelectorAll('.feature-item');
+  const buttons = document.querySelectorAll('.control-btn');
+  
+  buttons.forEach(btn => btn.classList.remove('filter-active'));
+  event.target.classList.add('filter-active');
+  
+  items.forEach(item => {
+    if (type === 'all') {
+      item.style.display = 'flex';
+    } else if (type === 'current') {
+      item.style.display = item.classList.contains('current') || item.classList.contains('core') ? 'flex' : 'none';
+    } else if (type === 'new') {
+      item.style.display = item.classList.contains('new') || item.classList.contains('integration') ? 'flex' : 'none';
+    }
+  });
+}
+
+// Add smooth scroll behavior
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function (e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+// Intersection Observer for animations on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.category-section').forEach(section => {
+  observer.observe(section);
+});
+</script>
+
+</body>
+</html>
